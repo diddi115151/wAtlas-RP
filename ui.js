@@ -81,7 +81,9 @@ function island(){
   face(shortWall,[X,0,t],[X,0,b],[X,-1,t],true);
   face(longWall,[l,0,Z],[r,0,Z],[l,-1,Z])
  }
- face(turf,[l,0,t],[r,0,t],[l,0,b])
+ face(turf,[l,0,t],[r,0,t],[l,0,b]);
+ for(let x=l;x<=r;x++)line([x,0,t],[x,0,b],"#19290d66",1);
+ for(let z=t;z<=b;z++)line([l,0,z],[r,0,z],"#19290d66",1)
 }
 function stand(){
  const wood=["#805029","#ba8445","#f5c278"],rock=["#586471","#8e99a3","#c6cdd2"];
@@ -140,7 +142,11 @@ function render(){
  $("stats").textContent=a.cells.length+" blocks  /  "+(hover?"X "+(hover[0]+a.dx)+"  Y "+Y+"  Z "+(hover[1]+a.dz):"Y "+Y)+"  /  "+Math.round(scale/58*100)+"%";
  $("hint").textContent=tool==="orbit"?"Drag to rotate":"Right-drag to orbit";
 }
-function resize(){const r=world.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;world.width=Math.round(W*dpr);world.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);request()}
+function resize(){const r=world.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);if(W&&H&&r.width&&r.height){
+  const span=(w,h)=>Math.min(w*.09,Math.max(120,h-150)/6.6,78);
+  scale=clamp(scale*span(r.width,r.height)/span(W,H),2,185);hover=null
+ }
+ W=r.width;H=r.height;world.width=Math.round(W*dpr);world.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);request()}
 function fit(anchor=false){
  let xs=[0],ys=[0,2],zs=[0];
  if(!anchor)for(const b of project.points.filter(p=>p.tag===cur().tag))for(const c of b.cells){
@@ -148,7 +154,11 @@ function fit(anchor=false){
  }
  focus=[xs,ys,zs].map(r=>(Math.max(...r)+Math.min(...r))/2);
  scale=1;const xx=[],yy=[];for(let x of [Math.min(...xs)-1,Math.max(...xs)+1])for(let y of [Math.min(...ys),Math.max(...ys)+1])for(let z of [Math.min(...zs)-1,Math.max(...zs)+1]){let p=pos(x,y,z);xx.push(p[0]);yy.push(p[1])}
- scale=clamp(Math.min(W*.84/(Math.max(...xx)-Math.min(...xx)),H*.72/(Math.max(...yy)-Math.min(...yy))),2,anchor?82:78);request()
+ scale=clamp(Math.min(W*.84/(Math.max(...xx)-Math.min(...xx)),H*.72/(Math.max(...yy)-Math.min(...yy))),2,anchor?82:78);
+ if(ground&&!anchor&&Math.min(...xs)>=-1&&Math.max(...xs)<=6&&Math.min(...zs)>=-3&&Math.max(...zs)<=2&&Math.min(...ys)>=0&&Math.max(...ys)<=2){
+  focus=[2.5,.18,-.5];scale=Math.min(scale,W*.09,Math.max(120,H-150)/6.6)
+ }
+ request()
 }
 function applyCell(x,z,mode){
  if(Math.abs(x)>64||Math.abs(z)>64)return;
