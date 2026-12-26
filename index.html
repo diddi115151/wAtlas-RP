@@ -1,33 +1,33 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>wAtlas RP</title>
-<link rel="stylesheet" href="style.css"></head>
+<link rel="stylesheet" href="style.css?v=2"></head>
 <body>
-<header><img id="logo" alt=""><strong>wAtlas <b>RP</b></strong><i></i><input id="name" maxlength="55" aria-label="Pack name" spellcheck="false"><div class="grow"></div>
-<button id="help">Guide</button><button id="load">Open</button><button id="save">Save project</button><button id="export" class="blue">↓ &nbsp; Export .mcpack</button></header>
+<header><img id="logo" alt=""><strong><span id="brand">wAtlas</span> <b>RP</b></strong><i></i><input id="name" maxlength="55" aria-label="Pack name" spellcheck="false"><div class="grow"></div>
+<button id="help">Guide</button><button id="load" aria-label="Open project"><svg width="16" height="16" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 4V2h5l2 2h6v9H1V4zm0 2h13"/></svg><span>Open</span></button><button id="save" aria-label="Save project"><svg width="16" height="16" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 2h9l2 2v9H2zm3 0v4h5V2M5 13V9h5v4"/></svg><span>Save project</span></button><button id="export" class="blue"><svg width="16" height="16" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7.5 1v9M4 7l3.5 3.5L11 7M2 10v3h11v-3"/></svg><span>Export .mcpack</span></button></header>
 <main>
-<nav><h2>Waypoints <small id="count"></small></h2><div id="list"></div><button id="add">＋ &nbsp;Add waypoint</button><div class="grow"></div><div class="note"><b>ARMOR STAND</b><p id="tagHint"></p><button id="copy">Copy name tag</button></div></nav>
+<nav><h2><span id="wayTitle">Waypoints</span> <small id="count"></small></h2><div id="list"></div><button id="add">＋ &nbsp;Add waypoint</button><div class="grow"></div><div class="note"><b>NAME TAG</b><p id="tagHint"></p><button id="copy"><svg width="16" height="16" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 5h8v9H5zM2 11V2h8"/></svg><span>Copy tag</span></button></div></nav>
 <section id="stage">
 <canvas id="world" tabindex="0" aria-label="3D waypoint editor. Drag with Orbit or right-click to rotate."></canvas>
-<div id="tools" class="strip"><button data-tool="draw">✎ &nbsp;Draw</button><button data-tool="box">▧ &nbsp;Box</button><button data-tool="erase">◇ &nbsp;Erase</button><button data-tool="orbit">⟳ &nbsp;Orbit</button><button data-tool="pan">✥ &nbsp;Pan</button></div>
-<div id="edit" class="strip"><button id="undo" title="Undo (Ctrl+Z)">↶</button><button id="redo" title="Redo (Ctrl+Y)">↷</button><button id="clear">Clear</button></div>
+<div id="tools" class="strip"><button data-tool="draw"><svg width="16" height="16" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 12h3l8-8-3-3-8 8z M8 3l3 3M2 9l3 3"/></svg><span>Draw</span></button><button data-tool="box"><svg width="16" height="16" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 2h11v11H2z M5 5h5v5H5z"/></svg><span>Box</span></button><button data-tool="erase"><svg width="16" height="16" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 13L1 8l7-7 6 6-6 6H6zm-2-8 6 6M7 13h7"/></svg><span>Erase</span></button><button data-tool="orbit"><svg width="16" height="16" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 3h7l3 3v3l-3 3H4L1 9V6l3-3zm3-2L4 3l3 2m1 5 3 2-3 2"/></svg><span>Orbit</span></button><button data-tool="pan"><svg width="16" height="16" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7.5 1v13M1 7.5h13M5 4l2.5-3L10 4M5 11l2.5 3 2.5-3M4 5 1 7.5 4 10M11 5l3 2.5-3 2.5"/></svg><span>Pan</span></button></div>
+<div id="edit" class="strip"><button id="undo" title="Undo (Ctrl+Z)"><svg width="16" height="16" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 2 2 6l4 4M2 6h8l3 3v4"/></svg></button><button id="redo" title="Redo (Ctrl+Y)"><svg width="16" height="16" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 2l4 4-4 4m4-4H5L2 9v4"/></svg></button><button id="clear">Clear</button></div>
 <div id="layers" class="strip"><button id="lower" aria-label="Layer down">−</button><span id="plane"></span><button id="higher" aria-label="Layer up">+</button></div>
 <div id="view" class="strip"><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button><button id="top">Top</button><button id="fit">Fit</button><button id="home">Stand</button></div>
-<div id="stats"></div><div id="hint"></div>
+<button id="terrain" title="Toggle reference terrain at Y 0. Preview only." aria-pressed="true"><svg width="16" height="16" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 5l6.5-3L14 5v6l-6.5 3L1 11zm0 0 6.5 3L14 5m-6.5 3v6"/></svg>Ground</button><div id="stats"></div><div id="hint"></div>
 </section>
-<aside><h2>Waypoint <span id="badge">01</span></h2>
+<aside><h2><span id="props">Inspector</span> <span id="badge">01</span></h2>
 <div class="stack">
 <label>Name tag<input id="tag" maxlength="40" spellcheck="false" autocapitalize="off"></label>
 <label>Display label<input id="label" maxlength="32" placeholder="No label"></label>
-<div class="row"><select id="font" aria-label="Label font"><option>Pixel</option><option>Pixel Bold</option><option>Pixel Mono</option></select></div><canvas id="sampleText" width="6" height="12"></canvas><label class="toggle">Hide stand in game<input type="checkbox" id="hide"></label>
+<div class="row labelStyle"><select id="font" aria-label="Label font"><option>Pixel</option><option>Pixel Bold</option><option>Pixel Mono</option></select><div class="mini"><canvas id="sampleText" width="6" height="12"></canvas></div></div><label class="toggle">Hide stand in game<input type="checkbox" id="hide"></label>
 </div>
-<h3>Position</h3>
+<details open><summary>Icon & label</summary><div class="stack"><div class="row"><canvas id="ico" width="64" height="64"></canvas><select aria-label="Icon" id="icon"></select><button id="upload">Upload</button></div>
+<div class="row pick"><div id="lib"></div><button id="studio">Draw / edit</button></div><div id="sizes"></div></div>
+</details><details open><summary>Highlight</summary><div class="stack"><div class="row"><input type="color" id="color" aria-label="Outline color"><input id="hex" maxlength="7" aria-label="Hex color"><div id="swatches"></div></div>
+<div class="row"><input type="color" id="paintFill" aria-label="Fill color"><label class="toggle">Match outline<input type="checkbox" id="linkFill"></label></div><div id="ranges"></div></div>
+</details><details open><summary>Block offset</summary>
 <div class="stack"><div class="trio"><label>X<input id="dx" type="number" min="-64" max="64"></label><label>Y<input id="dy" type="number" min="-64" max="64"></label><label>Z<input id="dz" type="number" min="-64" max="64"></label></div>
 <small>Block offset from the stand’s feet</small></div>
-<h3>Highlight</h3><div class="stack"><div class="row"><input type="color" id="color" aria-label="Outline color"><input id="hex" maxlength="7" aria-label="Hex color"><div id="swatches"></div></div>
-<div class="row"><input type="color" id="paintFill" aria-label="Fill color"><label class="toggle">Match outline<input type="checkbox" id="linkFill"></label></div><div id="ranges"></div></div>
-<h3>Marker</h3><div class="stack"><div class="row"><canvas id="ico" width="64" height="64"></canvas><select aria-label="Icon" id="icon"></select><button id="upload">Upload</button></div>
-<div id="lib"></div><button id="studio">Draw or edit icon</button><div id="sizes"></div></div>
-<div class="bottom"><button id="dup">Duplicate</button><button id="remove">Delete</button></div>
+</details><div class="bottom"><button id="dup">Duplicate</button><button id="remove">Delete</button></div>
 </aside></main>
 <dialog id="studioDlg">
 <h2>Pixel studio <button id="cancelInk">Cancel</button></h2>
@@ -41,8 +41,8 @@
 <li>Uncheck Match outline to pick a separate fill color. Set either opacity to zero to hide that part. Upload a picture or select an icon, then use Draw or edit icon to customize it.</li><li>Save a project to edit again later. Export the .mcpack, import it in Bedrock or your compatible proxy, and enable it above other packs that change armor stands.</li>
 <li>Place an unequipped stand on a level block. Use a name tag renamed at an anvil to match the editor exactly. Only players using the pack see the marker.</li></ol>
 <p>Keep the viewer within about 64 blocks of the stand. Rendering depends on the device and server. The stand remains in the editor for scale, even when hidden in-game. Equipment and the native nameplate may still show.</p>
-<p>Labels are two-sided and fixed to the stand. Use printable English characters. Each drawn layer is a flat surface, not a filled cube. This first build needs a Bedrock playtest.</p>
+<p>Labels are two-sided and fixed to the stand. Use printable English characters. Each drawn layer is a flat surface, not a filled cube. Ground shows a grass platform at Y 0 for scale. It stays out of the exported pack.</p>
 <p>Nothing showing? Activate the stand test on its own. Look for a blue square at every stand and a gold area beside stands named <b>atlas:base</b>.</p><button id="probe">Stand test .mcpack</button> <button class="blue" id="done">Back to editor</button></dialog>
 <input hidden type="file" id="openFile" accept=".json,.watlasrp"><input hidden type="file" id="imageFile" accept="image/png,image/webp,image/jpeg">
 <div role="status" id="toast"></div>
-<script src="zip.js"></script><script src="base.js"></script><script src="engine.js"></script><script src="ui.js"></script></body></html>
+<script src="zip.js"></script><script src="base.js"></script><script src="engine.js"></script><script src="ui.js?v=2"></script></body></html>

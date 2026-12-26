@@ -36,13 +36,52 @@ function poly(points,fill,stroke,w=1){
 }
 function line(a,b,col,w){poly([pos(...a),pos(...b)],null,col,w)}
 function tile(x,y,z,w,d,col,edge){poly([pos(x,y,z),pos(x+w,y,z),pos(x+w,y,z+d),pos(x,y,z+d)],col,edge,1.5)}
-function text(s,x,y,col="#ecf6ff",align="center"){ctx.textAlign=align;ctx.fillStyle=col;ctx.font="bold 12px Consolas,monospace";ctx.fillText(s,x,y)}
+function text(s,x,y,col="#ecf6ff",align="center"){ctx.textAlign=align;ctx.fillStyle=col;ctx.font="bold 12px Consolas,monospace";ctx.shadowColor="#070d11";ctx.shadowBlur=3;ctx.shadowOffsetY=1;ctx.fillText(s,x,y);ctx.shadowBlur=ctx.shadowOffsetY=0}
 function solid(x,y,z,w,h,d,base){
  let X=x+w,Y=y+h,Z=z+d,px=Math.sin(yaw)>0?x:X,pz=Math.cos(yaw)>0?Z:z;
  const quad=(pts,c)=>poly(pts.map(v=>pos(...v)),c,"#20160877",.7);
  quad([[px,y,z],[px,Y,z],[px,Y,Z],[px,y,Z]],base[0]);
  quad([[x,y,pz],[x,Y,pz],[X,Y,pz],[X,y,pz]],base[1]);
  quad([[x,Y,z],[X,Y,z],[X,Y,Z],[x,Y,Z]],base[2])
+}
+// The preview surface is independent of project geometry and pack export.
+let ground=true;
+function terrainTexture(w,h,side){
+ const c=canvas(w*16,h*16),g=c.getContext("2d");
+ let seed=47;
+ const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const grass=["#628444","#71944c","#73984e","#759a50","#80a554","#7b9f50","#73964b"];
+ const dirt=["#6d4a35","#86583e","#956648","#82563c","#74503b","#a27250"];
+ for(let x=0;x<c.width;x++){
+  const edge=3+Math.floor(random()*3);
+  for(let y=0;y<c.height;y++){
+   const colors=side&&y>=edge?dirt:grass;
+   g.fillStyle=colors[Math.floor(random()*colors.length)];
+   g.fillRect(x,y,1,1)
+  }
+ }
+ if(side){
+  g.fillStyle="#130e1040";g.fillRect(0,0,c.width,c.height);
+  g.fillStyle="#160e1544";for(let x=0;x<c.width;x+=16)g.fillRect(x,0,1,16)
+ }
+ return c
+}
+const turf=terrainTexture(8,6,false),longWall=terrainTexture(8,1,true),shortWall=terrainTexture(6,1,true);
+function island(){
+ function face(c,p,q,r,shade=false){
+  const [x,y]=pos(...p),[u,v]=pos(...q),[a,b]=pos(...r);
+  ctx.save();ctx.imageSmoothingEnabled=scale<22;
+  ctx.transform((u-x)/c.width,(v-y)/c.width,(a-x)/c.height,(b-y)/c.height,x,y);
+  ctx.drawImage(c,0,0);
+  if(shade){ctx.fillStyle="#18100e42";ctx.fillRect(0,0,c.width,c.height)}
+  ctx.restore()
+ }
+ const l=-1.5,r=6.5,t=-3.5,b=2.5,X=Math.sin(yaw)>0?l:r,Z=Math.cos(yaw)>0?b:t;
+ if(pitch<1.5707){
+  face(shortWall,[X,0,t],[X,0,b],[X,-1,t],true);
+  face(longWall,[l,0,Z],[r,0,Z],[l,-1,Z])
+ }
+ face(turf,[l,0,t],[r,0,t],[l,0,b])
 }
 function stand(){
  const wood=["#805029","#ba8445","#f5c278"],rock=["#586471","#8e99a3","#c6cdd2"];
@@ -80,9 +119,10 @@ function render(){
  if(!W||!H)return;
  ctx.clearRect(0,0,W,H);
  const a=cur(),Y=a.dy+layer,span=Math.min(169,Math.ceil((W+H)/scale/Math.sin(pitch))+3);
+ if(ground&&Y===0)island();
  for(let j=-span;j<=span;j++){
   const x=Math.round(focus[0])+j-.5,z=Math.round(focus[2])+j-.5;
-  let shade=k=>k%5===0?"#57779274":"#55728e43";
+  let shade=k=>k%5===0?"#8bb9ba54":"#98bdc12a";
   line([x,Y,focus[2]-span],[x,Y,focus[2]+span],shade(x+.5),1);
   line([focus[0]-span,Y,z],[focus[0]+span,Y,z],shade(z+.5),1)
  }
@@ -166,7 +206,7 @@ function sync(){
   if(el.type==="range")$(f+"Val").textContent=a[f]+el.dataset.unit
  }
  if(document.activeElement!==$("hex"))$("hex").value=a.color.toUpperCase();
- $("tagHint").textContent=a.tag+"   ·   "+project.points.filter(b=>b.tag===a.tag).length+" linked";
+ $("tagHint").textContent=a.tag;
  $("remove").disabled=project.points.length===1;$("add").disabled=$("dup").disabled=project.points.length>=32;
  $("undo").disabled=!undo.length;$("redo").disabled=!redo.length;
  const icon=$("ico").getContext("2d");icon.clearRect(0,0,64,64);icon.imageSmoothingEnabled=false;icon.drawImage(compose(a).icon,0,0,64,64);
@@ -189,7 +229,21 @@ function download(data,file,type){
  link.href=url;link.download=file;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)
 }
 function filename(){return project.name.replace(/[^a-zA-Z0-9 _-]/g,"_").trim()||"wAtlas"}
+function pixelTitle(id,scale){
+ const el=$(id),s=el.textContent;if(!s)return;
+ const c=canvas([...s].reduce((n,ch)=>n+(GLYPHS[ch]||GLYPHS["?"]).length+1,0)-1,8);
+ const g=c.getContext("2d");g.fillStyle="#f7f6eb";
+ let x=0;for(const ch of s){
+  const cols=GLYPHS[ch]||GLYPHS["?"];
+  cols.forEach((bits,i)=>{for(let j=0;j<8;j++)if(bits>>j&1)g.fillRect(x+i,j,1,1)});
+  x+=cols.length+1
+ }
+ c.style.width=c.width*scale+"px";c.style.height=8*scale+"px";c.style.imageRendering="pixelated";
+ el.setAttribute("aria-label",s);el.replaceChildren(c)
+}
 function init(){
+ pixelTitle("brand",3);pixelTitle("wayTitle",2);pixelTitle("props",2);
+ $("terrain").onclick=()=>{ground=!ground;$("terrain").setAttribute("aria-pressed",String(ground));request()};
  $("linkFill").onchange=()=>{remember();cur().fillColor=$("linkFill").checked?"":cur().color;sync()};
  $("paintFill").onfocus=()=>remember();
  $("paintFill").oninput=()=>{cur().fillColor=$("paintFill").value;sync()};
@@ -259,14 +313,14 @@ init();
 function inventory(data,names){
  let sheet=new Image(),ready=false;
  const btn=document.createElement("button"),d=document.createElement("dialog");
- btn.textContent="Browse "+names.filter(Boolean).length+" icons";btn.style.width="100%";
+ btn.textContent="Browse icons";btn.style.width="100%";
  $("lib").append(btn);
  const f=document.createElement("input");f.type="file";f.accept=".mcpack,.zip,.png";f.hidden=true;document.body.append(f);
  d.innerHTML='<h2>Icon library <button id="exitLib">Close</button></h2><p><input id="find" placeholder="Search items or blocks" style="width:100%"></p><select id="section" aria-label="Category"><option value="">All categories</option><option value="0">Symbols</option><option value="1">Construction</option><option value="2">Equipment</option><option value="3">Items</option><option value="4">Nature</option><option value="5">Operator</option></select><p id="itemName">Select an icon</p><div id="grid"></div><div class="row" style="margin-top:16px"><button id="prevLib">Previous</button><small id="pageLib"></small><button id="nextLib">Next</button></div>';document.body.append(d);
- let page=0;
+ let page=0;d.className="library";btn.title=names.filter(Boolean).length+" built-in icons";
  function show(){
   const items=names.map((name,i)=>({name,i})).filter(o=>o.name&&(!$("section").value||ICON_GROUPS[o.i]===$("section").value)&&o.name.toLowerCase().includes($("find").value.toLowerCase()));
-  $("grid").replaceChildren();$("grid").style="display:grid;grid-template-columns:repeat(auto-fit,minmax(50px,1fr));gap:5px";
+  $("grid").replaceChildren();$("grid").style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px";
   for(let {name,i} of items.slice(page*40,page*40+40)){
    const b=document.createElement("button"),c=canvas(64,64);
    b.title=name;b.setAttribute("aria-label",name);b.style="height:56px;padding:0";c.style="width:44px;height:44px;image-rendering:pixelated";
@@ -278,9 +332,9 @@ function inventory(data,names){
  }
  $("exitLib").onclick=()=>d.close();$("prevLib").onclick=()=>{page--;show()};$("nextLib").onclick=()=>{page++;show()};$("section").onchange=$("find").oninput=()=>{page=0;show()};
  function open(){show();d.showModal();$("find").focus()}
- async function load(src){sheet.src=src;await sheet.decode();if(sheet.width!==4096||sheet.height!==2048)throw Error("Icon library has the wrong dimensions.");ready=true;btn.textContent="Browse "+names.filter(Boolean).length+" icons";open()}
+ async function load(src){sheet.src=src;await sheet.decode();if(sheet.width!==4096||sheet.height!==2048)throw Error("Icon library has the wrong dimensions.");ready=true;btn.textContent="Browse icons";open()}
  
- btn.onclick=safe(async()=>{if(ready)open();else if(data)await load("data:image/png;base64,"+data);else {btn.disabled=true;btn.textContent="Loading icons…";try{await load("./icons.png")}finally{btn.disabled=false;btn.textContent="Browse "+names.filter(Boolean).length+" icons"}}});
+ btn.onclick=safe(async()=>{if(ready)open();else if(data)await load("data:image/png;base64,"+data);else {btn.disabled=true;btn.textContent="Loading icons…";try{await load("./icons.png")}finally{btn.disabled=false;btn.textContent="Browse icons"}}});
  f.onchange=safe(async()=>{let file=f.files[0];f.value="";if(!file)return;if(file.size>40000000)throw Error("Choose the wAtlas Icons pack.");
   if(!/\.png$/i.test(file.name)){const zip=await JSZip.loadAsync(file);const entry=zip.file("textures/watlas/clean8.png");if(!entry)throw Error("Choose wAtlas Icons from the local app’s Textures section.");file=await entry.async("blob")}
   const url=URL.createObjectURL(file);try{await load(url)}finally{URL.revokeObjectURL(url)}
