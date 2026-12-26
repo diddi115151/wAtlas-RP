@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>wAtlas RP</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<header><img id="logo" alt=""><strong>wAtlas <b>RP</b></strong><i></i><input id="name" maxlength="55" aria-label="Pack name" spellcheck="false"><div class="grow"></div>
+<button id="help">Guide</button><button id="load">Open</button><button id="save">Save project</button><button id="export" class="blue">↓ &nbsp; Export .mcpack</button></header>
+<main>
+<nav><h2>Waypoints <small id="count"></small></h2><div id="list"></div><button id="add">＋ &nbsp;Add waypoint</button><div class="grow"></div><div class="note"><b>ARMOR STAND</b><p id="tagHint"></p><button id="copy">Copy name tag</button></div></nav>
+<section id="stage">
+<canvas id="world" tabindex="0" aria-label="3D waypoint editor. Drag with Orbit or right-click to rotate."></canvas>
+<div id="tools" class="strip"><button data-tool="draw">✎ &nbsp;Draw</button><button data-tool="box">▧ &nbsp;Box</button><button data-tool="erase">◇ &nbsp;Erase</button><button data-tool="orbit">⟳ &nbsp;Orbit</button><button data-tool="pan">✥ &nbsp;Pan</button></div>
+<div id="edit" class="strip"><button id="undo" title="Undo (Ctrl+Z)">↶</button><button id="redo" title="Redo (Ctrl+Y)">↷</button><button id="clear">Clear</button></div>
+<div id="layers" class="strip"><button id="lower" aria-label="Layer down">−</button><span id="plane"></span><button id="higher" aria-label="Layer up">+</button></div>
+<div id="view" class="strip"><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button><button id="top">Top</button><button id="fit">Fit</button><button id="home">Stand</button></div>
+<div id="stats"></div><div id="hint"></div>
+</section>
+<aside><h2>Waypoint <span id="badge">01</span></h2>
+<div class="stack">
+<label>Name tag<input id="tag" maxlength="40" spellcheck="false" autocapitalize="off"></label>
+<label>Display label<input id="label" maxlength="32" placeholder="No label"></label>
+<div class="row"><select id="font" aria-label="Label font"><option>Pixel</option><option>Pixel Bold</option><option>Pixel Mono</option></select></div><canvas id="sampleText" width="6" height="12"></canvas><label class="toggle">Hide stand in game<input type="checkbox" id="hide"></label>
+</div>
+<h3>Position</h3>
+<div class="stack"><div class="trio"><label>X<input id="dx" type="number" min="-64" max="64"></label><label>Y<input id="dy" type="number" min="-64" max="64"></label><label>Z<input id="dz" type="number" min="-64" max="64"></label></div>
+<small>Block offset from the stand’s feet</small></div>
+<h3>Highlight</h3><div class="stack"><div class="row"><input type="color" id="color" aria-label="Outline color"><input id="hex" maxlength="7" aria-label="Hex color"><div id="swatches"></div></div>
+<div class="row"><input type="color" id="paintFill" aria-label="Fill color"><label class="toggle">Match outline<input type="checkbox" id="linkFill"></label></div><div id="ranges"></div></div>
+<h3>Marker</h3><div class="stack"><div class="row"><canvas id="ico" width="64" height="64"></canvas><select aria-label="Icon" id="icon"></select><button id="upload">Upload</button></div>
+<div id="lib"></div><button id="studio">Draw or edit icon</button><div id="sizes"></div></div>
+<div class="bottom"><button id="dup">Duplicate</button><button id="remove">Delete</button></div>
+</aside></main>
+<dialog id="studioDlg">
+<h2>Pixel studio <button id="cancelInk">Cancel</button></h2>
+<div class="row"><select id="brush" aria-label="Tool"><option>Pencil</option><option>Eraser</option><option>Fill</option><option>Pick</option></select><input type="color" id="ink" value="#51ceff" aria-label="Paint color"><select id="resolution" aria-label="Resolution"><option>16</option><option>32</option><option selected>64</option></select><button id="clearInk">Clear</button></div>
+<canvas id="pad" width="64" height="64" aria-label="Draw your icon"></canvas>
+<div class="row"><button id="backInk">Undo</button><button id="nextInk">Redo</button><button id="pngInk">PNG</button><button class="blue" id="applyInk">Use icon</button></div></dialog>
+<dialog id="guide"><h2>Place your waypoint</h2>
+<ol><li>Draw on the grid beside the gold stand. One square is one block. The vertical scale shows its two-block reference height. Use + and − to move the drawing plane. Y 0 is level with the stand’s feet. The sheet sits 1/128 block above that plane.</li>
+<li>Drag with Orbit or the right mouse button to rotate. Use the wheel to zoom, Pan to move, and Fit to frame the design. On touchscreens use the tool buttons.</li>
+<li>Give each stand a lowercase name tag. Reuse a tag for several shapes on one stand. Offsets follow the stand’s local axes. Rotate the stand in-game to align the build.</li>
+<li>Uncheck Match outline to pick a separate fill color. Set either opacity to zero to hide that part. Upload a picture or select an icon, then use Draw or edit icon to customize it.</li><li>Save a project to edit again later. Export the .mcpack, import it in Bedrock or your compatible proxy, and enable it above other packs that change armor stands.</li>
+<li>Place an unequipped stand on a level block. Use a name tag renamed at an anvil to match the editor exactly. Only players using the pack see the marker.</li></ol>
+<p>Keep the viewer within about 64 blocks of the stand. Rendering depends on the device and server. The stand remains in the editor for scale, even when hidden in-game. Equipment and the native nameplate may still show.</p>
+<p>Labels are two-sided and fixed to the stand. Use printable English characters. Each drawn layer is a flat surface, not a filled cube. This first build needs a Bedrock playtest.</p>
+<p>Nothing showing? Activate the stand test on its own. Look for a blue square at every stand and a gold area beside stands named <b>atlas:base</b>.</p><button id="probe">Stand test .mcpack</button> <button class="blue" id="done">Back to editor</button></dialog>
+<input hidden type="file" id="openFile" accept=".json,.watlasrp"><input hidden type="file" id="imageFile" accept="image/png,image/webp,image/jpeg">
+<div role="status" id="toast"></div>
+<script src="zip.js"></script><script src="base.js"></script><script src="engine.js"></script><script src="ui.js"></script></body></html>
